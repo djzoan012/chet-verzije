@@ -7,5 +7,15 @@
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "FIREBASE_KLJUC": {
+        "description": "Ceo tekst fajla iz Firebase-a: Project settings → Service accounts → **Generate new private key**."
+      },
+      "POSREDNIK": {
+        "description": "Adresa posrednika za pozive sa Metered naloga (`https://….metered.live/api/v1/turn/credentials?apiKey=…`)."
+      }
+    }
   }
 }

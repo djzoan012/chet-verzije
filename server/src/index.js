@@ -6,7 +6,6 @@ const services = {
   token: 'https://oauth2.googleapis.com/token',
   firestore: 'https://firestore.googleapis.com/v1',
   messaging: 'https://fcm.googleapis.com/v1',
-  relay: 'https://rtc.live.cloudflare.com/v1',
 }
 
 class Refused extends Error {
@@ -54,12 +53,12 @@ async function health(env) {
     console.error(e.message)
     return text('Ključ FIREBASE_KLJUC nije ispravan. Nalepi ceo tekst fajla iz Firebase-a.', 500)
   }
-  if (!env.TURN_ID || !env.TURN_KLJUC) return text('Chet server radi, ali bez posrednika za pozive (TURN_ID i TURN_KLJUC).', 200)
+  if (!env.POSREDNIK) return text('Chet server radi, ali bez posrednika za pozive (POSREDNIK).', 200)
   try {
     await relayServers(env)
   } catch (e) {
     console.error(e.message)
-    return text('Obaveštenja rade, ali TURN_ID ili TURN_KLJUC nije ispravan.', 500)
+    return text('Obaveštenja rade, ali adresa u polju POSREDNIK nije ispravna.', 500)
   }
   return text('Chet server radi.', 200)
 }
@@ -77,15 +76,19 @@ async function readAsSender(service, token, path) {
   return { fields, sender: JSON.parse(atob(payload)).sub }
 }
 
-/** For phones that cannot reach each other directly. The passwords last a day. */
+/** Servers that carry a call between phones that cannot reach each other directly, from a free Metered account. */
 async function relayServers(env) {
-  const response = await fetch(`${env.TEST_URLS?.relay ?? services.relay}/turn/keys/${env.TURN_ID.trim()}/credentials/generate-ice-servers`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.TURN_KLJUC.trim()}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ttl: 86_400 }),
-  })
+  let url
+  try {
+    url = new URL(env.POSREDNIK.trim())
+  } catch {
+    throw new Error('POSREDNIK is not an address')
+  }
+  if (url.protocol !== 'https:' && url.origin !== env.TEST_URLS?.relay) throw new Error('POSREDNIK is not a safe address')
+  const response = await fetch(url)
   if (!response.ok) throw new Error(`Relay ${response.status}`)
-  return response.json()
+  const servers = await response.json()
+  return { iceServers: servers.map((server) => ({ ...server, urls: [server.urls].flat() })) }
 }
 
 async function relay(env, token) {
@@ -99,7 +102,7 @@ async function relay(env, token) {
   if (typeof person !== 'string' || !/^\w{1,128}$/.test(person)) throw new Refused(403, 'Not allowed')
   // Only a person with a Chet number may use the relay. This also has Firestore check the token.
   await readAsSender(connect(env), token, `users/${person}`)
-  return Response.json(env.TURN_ID && env.TURN_KLJUC ? await relayServers(env) : { iceServers: [] })
+  return Response.json(env.POSREDNIK ? await relayServers(env) : { iceServers: [] })
 }
 
 const isFresh = (time) => Math.abs(Date.now() - Date.parse(time)) < FRESH_MS
