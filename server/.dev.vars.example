@@ -1,4 +1,2 @@
 # Ceo tekst fajla sa ključem: Firebase → Project settings → Service accounts → Generate new private key
 FIREBASE_KLJUC=
-# Posrednik za pozive (Metered): adresa koja počinje sa https:// i završava se sa apiKey=…  Može i kasnije.
-POSREDNIK=

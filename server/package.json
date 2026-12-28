@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "test": "cd ../firebase && firebase emulators:exec --only auth,firestore --project demo-chet \"node --test ../server/test/server.test.js\""
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
@@ -12,9 +13,6 @@
     "bindings": {
       "FIREBASE_KLJUC": {
         "description": "Ceo tekst fajla iz Firebase-a: Project settings → Service accounts → **Generate new private key**."
-      },
-      "POSREDNIK": {
-        "description": "Adresa posrednika za pozive sa Metered naloga (`https://….metered.live/api/v1/turn/credentials?apiKey=…`)."
       }
     }
   }

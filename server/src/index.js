@@ -53,7 +53,7 @@ async function health(env) {
     console.error(e.message)
     return text('Ključ FIREBASE_KLJUC nije ispravan. Nalepi ceo tekst fajla iz Firebase-a.', 500)
   }
-  if (!env.POSREDNIK) return text('Chet server radi, ali bez posrednika za pozive (POSREDNIK).', 200)
+  if (!env.POSREDNIK) return text('Chet server radi.', 200)
   try {
     await relayServers(env)
   } catch (e) {
