@@ -120,8 +120,9 @@ async function aboutMessage(service, token, chat) {
   const { fields, sender } = await readAsSender(service, token, `chats/${chat}`)
   if (fields.lastSenderId.stringValue !== sender || !isFresh(fields.updatedAt.timestampValue)) throw new Refused(409, 'No new message')
   const to = fields.members.arrayValue.values.map((v) => v.stringValue).find((member) => member !== sender)
+  // Not "from": Google refuses a message with that name in its data.
   const number = fields.names.mapValue.fields[sender].stringValue
-  return { to, ttl: '86400s', data: { type: 'message', to, chat, from: sender, number, text: fields.lastMessage.stringValue } }
+  return { to, ttl: '86400s', data: { type: 'message', to, chat, sender, number, text: fields.lastMessage.stringValue } }
 }
 
 /** Returns on how many phones the person was told. */
